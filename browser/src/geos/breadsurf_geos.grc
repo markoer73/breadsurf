@@ -1,0 +1,34 @@
+; BreadSurf GEOS 64/128 Resource Definition (Convert 2.5 .cvt HEADER + Menus)
+; Copyright (c) 2026, Marco Ermini - Apache-2.0
+
+HEADER APPLICATION "BreadSurf GEOS" "BreadSurf" "V1.0"
+{
+    author "Marco Ermini"
+    info "BreadSurf 64/128 Web, BBS, IRC & Feed Browser for GEOS 64/128 (Apache-2.0)."
+    dostype PRG
+    mode c64only
+}
+
+MENU subGeos 0,14 VERTICAL
+{
+    "About BreadSurf..." MENU_ACTION do_about
+}
+
+MENU subFile 28,14 VERTICAL
+{
+    "New Tab" MENU_ACTION do_new_tab
+    "Quit to DeskTop" MENU_ACTION do_quit
+}
+
+MENU subNav 52,14 VERTICAL
+{
+    "Open URL..." MENU_ACTION do_open_url
+    "c64ermu.com/retro" MENU_ACTION do_home
+}
+
+MENU mainMenu 0,0 HORIZONTAL
+{
+    "geos" SUB_MENU subGeos
+    "File" SUB_MENU subFile
+    "Navigate" SUB_MENU subNav
+}

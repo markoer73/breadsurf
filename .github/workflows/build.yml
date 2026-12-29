@@ -1,0 +1,29 @@
+name: BreadSurf 64/128 CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  GIT_DEFAULT_HASH: sha256
+
+jobs:
+  host-unit-tests:
+    name: Host C99 Unit & Security Tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run BreadSurf host C99 test suite
+        run: |
+          set -euo pipefail
+          ./build.sh test

@@ -1,3 +1,16 @@
+# BreadSurf build & release artifacts
+build/
+browser/build/
+browser/build_crt/
+dist/
+*.prg
+*.d81
+*.cvt
+*.ovl
+*.crt
+*.log
+.DS_Store
+
 # Prerequisites
 *.d
 

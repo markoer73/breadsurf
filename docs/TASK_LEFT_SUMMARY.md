@@ -1,0 +1,3 @@
+# BreadSurf 64 Remaining Tasks Summary
+
+- **M7d (Cartridge Release Packaging & Website Staging — M7a/M7b/M7c DONE):** Wire `browser/crt.mk` into `browser/Makefile` + `./scripts/build.sh breadsurf`, wire `bs_fram.{h,c}` persistence hook into `bs_cfg.c`/`cookies.c` (once concurrent `cookies.c` work finishes), and stage `breadsurf.crt` (`1 MiB` Magic Desk Type `19`) + `breadsurf.crt.cfg` into `web/site/breadsurf/` (`SHA256SUMS.txt` + download card). Spec: [`../../breadsurf-cart/docs/HARDWARE_CONTRACT.md`](../../breadsurf-cart/docs/HARDWARE_CONTRACT.md), plan: [`../../docs/superpowers/plans/2026-12-26-breadsurf-crt-cartridge-m7.md`](../../docs/superpowers/plans/2026-12-26-breadsurf-crt-cartridge-m7.md).
