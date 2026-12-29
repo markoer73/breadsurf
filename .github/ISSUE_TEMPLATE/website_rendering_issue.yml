@@ -1,0 +1,70 @@
+name: Website Rendering Issue
+description: Report a page layout, text contrast, encoding, or image conversion problem on a specific website.
+labels:
+  - rendering
+  - triage
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form when BreadSurf connects properly, but a specific website renders incorrectly (broken layout, garbled characters, unreadable contrast, or image artifacts).
+
+  - type: input
+    id: url
+    attributes:
+      label: Affected Website URL
+      description: Full URL of the page exhibiting the rendering issue.
+      placeholder: https://example.com/article
+    validations:
+      required: true
+
+  - type: dropdown
+    id: display_mode
+    attributes:
+      label: Display Mode
+      options:
+        - 40-col VIC-II (BREADSURF)
+        - 80-col VIC-II Hi-Res (BREADSURF80)
+        - C128 80-col / 80x50i VDC (BREADSURF128)
+        - GEOS 64/128 (BREADSURF.CVT)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: image_mode
+    attributes:
+      label: Image Mode
+      options:
+        - petscii
+        - ascii
+        - koala
+        - hires
+        - "off"
+        - Default / Unknown
+    validations:
+      required: true
+
+  - type: input
+    id: proxy_version
+    attributes:
+      label: retro-net-proxy Version & Flags
+      description: Exact release/commit and relevant flags (e.g., `--image-mode`, Mobile UA, CSS/JS overlay).
+      placeholder: retro-net-proxy vX.Y.Z (--image-mode petscii)
+    validations:
+      required: false
+
+  - type: textarea
+    id: observed_issue
+    attributes:
+      label: Observed Rendering Problem
+      description: Describe what looks wrong (e.g., missing headings, overlapping columns, unreadable color pair, broken form, truncated table).
+    validations:
+      required: true
+
+  - type: textarea
+    id: media_notes
+    attributes:
+      label: Screenshot / 20-Second Clip / Additional Notes
+      description: Attach a photo/screenshot directly to this issue or link a short clip. Mention hardware vs. emulator if relevant.
+    validations:
+      required: false

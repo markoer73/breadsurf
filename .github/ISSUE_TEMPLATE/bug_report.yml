@@ -1,0 +1,91 @@
+name: Bug Report
+description: Report a crash, networking failure, or hardware compatibility bug in BreadSurf 64/128/GEOS.
+labels:
+  - bug
+  - triage
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! For feature ideas, setup Q&A, or 20-second real-hardware clips, please use [Discussions](https://github.com/markoer73/breadsurf/discussions). For host-side daemon issues, use [retro-net-proxy issues](https://github.com/markoer73/retro-net-proxy/issues).
+
+  - type: dropdown
+    id: edition
+    attributes:
+      label: BreadSurf Edition / Tool
+      description: Which binary or image exhibited the issue?
+      options:
+        - BREADSURF (40-col VIC-II)
+        - BREADSURF80 (80-col VIC-II Hi-Res)
+        - BREADSURF128 (C128 2 MHz VDC)
+        - BREADSURF.CVT (GEOS 64/128)
+        - DHCP.PRG
+        - SETUP.PRG
+        - LAUNCHER.PRG
+        - breadsurf.d81 disk image / boot sector
+    validations:
+      required: true
+
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Hardware / Emulator Environment
+      options:
+        - Real C64 / C64C (PAL)
+        - Real C64 / C64C (NTSC)
+        - Real C128 / C128D (PAL)
+        - Real C128 / C128D (NTSC)
+        - Ultimate 64 / Ultimate 64 Elite
+        - VICE (x64sc / x128)
+        - c64ermu
+        - Other (specify below)
+    validations:
+      required: true
+
+  - type: input
+    id: memory_and_nic
+    attributes:
+      label: Memory Expansion & Network Interface
+      description: e.g., Stock 64K / 512K GeoRAM / 16 MB REU; RR-Net MK3 / 64NIC+ / TFE / SwiftLink 232 SLIP / U64 built-in Ethernet
+      placeholder: 2 MB REU, RR-Net MK3, 1581 / SD2IEC / U64 storage
+    validations:
+      required: true
+
+  - type: input
+    id: proxy_info
+    attributes:
+      label: retro-net-proxy Version & Host OS (if used)
+      description: Include version/commit and OS (macOS, Windows, Linux, Raspberry Pi), or write "N/A".
+      placeholder: retro-net-proxy vX.Y.Z on Raspberry Pi OS (ARM64)
+    validations:
+      required: false
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: Exact commands, settings, or navigation steps that trigger the issue.
+      placeholder: |
+        1. Start retro-net-proxy with ...
+        2. Load BREADSURF from breadsurf.d81
+        3. Open ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_actual
+    attributes:
+      label: Expected vs. Actual Behavior
+      description: What did you expect to happen, and what happened instead?
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Pre-Submission Checks
+      options:
+        - label: I tested with the latest `breadsurf.d81` / `.prg` release (or noted the exact SHA-256 / version).
+          required: true
+        - label: I searched existing issues and Discussions first.
+          required: false

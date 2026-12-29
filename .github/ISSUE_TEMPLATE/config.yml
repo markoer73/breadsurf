@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Feature Requests, Setup Q&A & Real-Hardware Clips (Discussions)
+    url: https://github.com/markoer73/breadsurf/discussions
+    about: Post feature ideas, hardware setup questions, and 20-second real C64/C128/Ultimate 64 clips in Discussions.
+  - name: BreadSurf User's Manual & Hardware Setup Guide
+    url: https://c64ermu.com/manual/appendix-c-breadsurf-manual
+    about: Read the full setup, networking, memory scaling, and troubleshooting manual online for free.
+  - name: Standalone Retro Net Proxy Issues
+    url: https://github.com/markoer73/retro-net-proxy/issues
+    about: Report host-side proxy daemon, TLS/HTTPS, C64 OS CNP, or prebuilt binary issues in the retro-net-proxy repo.
