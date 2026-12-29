@@ -257,6 +257,31 @@ uint8_t bs_cfg_should_run_dhcp_on_boot(const bs_cfg_t *cfg,
                                        uint32_t rtc_now_epoch,
                                        uint8_t arp_gw_alive);
 
+#define BS_SWAP_WAIT   0u
+#define BS_SWAP_RETRY  1u
+#define BS_SWAP_CANCEL 2u
+
+/**
+ * @brief Classify a PETSCII/ASCII key during the missing-PRG disk-swap prompt.
+ *
+ * Returns BS_SWAP_RETRY on RETURN ($0D) / SPACE ($20), BS_SWAP_CANCEL on
+ * RUN/STOP ($03) / ESC ($1B), and BS_SWAP_WAIT for all other keys.
+ */
+uint8_t bs_chain_swap_key_action(uint8_t key);
+
+#ifdef BREADSURF_HOST_TEST
+/**
+ * @brief Host-testable driver for the chain-load + disk-swap retry loop.
+ *
+ * Simulates bs_asm_chain_load succeeding on attempt @p succeed_on_try (0 = never),
+ * feeding @p keys when the swap prompt waits for user input.
+ */
+uint8_t bs_chain_swap_run_loop(const char *name, uint8_t name_len, uint8_t dev,
+                               uint8_t succeed_on_try,
+                               const uint8_t *keys, uint8_t key_count,
+                               uint8_t *out_tries, uint8_t *out_prompts);
+#endif
+
 #ifndef BREADSURF_HOST_TEST
 /** @brief Probe UCI RTC ($DF1C-$DF1F); returns Unix epoch seconds or 0 if absent. */
 uint32_t bs_rtc_read_epoch(void);

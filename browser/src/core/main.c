@@ -132,10 +132,9 @@ static BS_MAIN_NOINLINE void show_offline_help(const char *err, const char *targ
   doc_line(target_url, BS_COLOR_WHITE);
   doc_line("", BS_COLOR_WHITE);
   if (bs_net_nic_type() == BS_NIC_NONE) {
-    doc_line("No NIC. Use --ethernet-cart rrnet", BS_COLOR_CYAN);
-    doc_line("--net-backend slirp --retro-net-proxy=on", BS_COLOR_LIGHTGREEN);
+    doc_line("No NIC (RR-Net/TFE/SLIP).", BS_COLOR_CYAN);
   } else {
-    doc_line("Press [R] retry [L] URL [D] DHCP.", BS_COLOR_CYAN);
+    doc_line("[R] Retry [L] URL [D] DHCP", BS_COLOR_CYAN);
   }
   bs_sid_play(BS_SFX_ERROR);
 }
@@ -280,9 +279,16 @@ static BS_MAIN_NOINLINE uint8_t save_and_chain_prg(const char *prg_name,
 #ifdef BREADSURF_KERNAL_BANKED
   bs_asm_kernal_bank_off();
 #endif
-  (void)bs_asm_chain_load(prg_name, name_len, g_boot_dev);
+  for (;;) {
+    if (bs_asm_chain_load(prg_name, name_len, g_boot_dev) != 0u) {
+      break;
+    }
+    if (bs_asm_chain_swap_prompt(name_len) == 0u) {
+      break;
+    }
+  }
 
-  /* Only reached if target PRG is missing on disk: restore UI & show error. */
+  /* Only reached if user canceled disk swap: restore UI & show status. */
 #ifdef BREADSURF_KERNAL_BANKED
   bs_asm_kernal_bank_on();
 #endif
@@ -291,7 +297,7 @@ static BS_MAIN_NOINLINE uint8_t save_and_chain_prg(const char *prg_name,
   if (g_net_mode == BS_NET_MODE_DHCP) {
     bs_sid_set_muted(0u);
   }
-  show_offline_help("PRG missing", "about:cache");
+  show_offline_help("Canceled", "about:cache");
   return 1u;
 }
 
@@ -467,7 +473,7 @@ static BS_MAIN_NOINLINE void complete_active_fetch(bs_fetch_state_t st) {
     bs_doc_clear(&g_doc);
     g_doc.loaded = 1u;
     g_doc_tab = ftab;
-    bs_doc_append_line(&g_doc, "Connected! (RUN/STOP exits)", BS_COLOR_YELLOW);
+    bs_doc_append_line(&g_doc, "Connected! (STOP exits)", BS_COLOR_YELLOW);
     t->scroll_row = 0u;
     g_telnet_active = 1u;
     bs_sid_play(BS_SFX_BEL);
@@ -1212,7 +1218,7 @@ int main(void) {
           bs_sid_play(BS_SFX_UI_CLICK);
           bs_ui_status_banner(g_img_koala_mode ? "Img: Koala" : "Img: Hi-Res");
         } else if (ak == 'v') {
-          bs_ui_status_banner("View Source: WEB.OVL");
+          bs_ui_status_banner("Source: WEB.OVL");
 #endif
 #ifdef BREADSURF_VDC
         } else if (ak == 'i') {

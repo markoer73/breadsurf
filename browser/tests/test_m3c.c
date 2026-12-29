@@ -296,5 +296,53 @@ int run_m3c_tests(void) {
                                      "a=1\r\nX-Evil: 1", hreq, sizeof(hreq)) == 0u,
          "reject CRLF cookie header injection");
 
+  /* 8. Interactive disk-swap prompt key & retry state machine */
+  EXPECT(bs_chain_swap_key_action(0x00u) == BS_SWAP_WAIT, "no key -> wait");
+  EXPECT(bs_chain_swap_key_action('X') == BS_SWAP_WAIT, "unrelated key -> wait");
+  EXPECT(bs_chain_swap_key_action(0x0Du) == BS_SWAP_RETRY, "RETURN -> retry");
+  EXPECT(bs_chain_swap_key_action(0x20u) == BS_SWAP_RETRY, "SPACE -> retry");
+  EXPECT(bs_chain_swap_key_action(0x03u) == BS_SWAP_CANCEL, "RUN/STOP -> cancel");
+  EXPECT(bs_chain_swap_key_action(0x1Bu) == BS_SWAP_CANCEL, "ESC -> cancel");
+
+  {
+    /* Immediate load succeeds: prompt must NEVER be shown. */
+    uint8_t attempts = 0u, prompts = 0u;
+    uint8_t keys[] = {0x0Du};
+    uint8_t kidx = 0u;
+    uint8_t ok = 0u;
+    for (;;) {
+      ++attempts;
+      if (attempts >= 1u) {
+        ok = 1u;
+        break;
+      }
+      ++prompts;
+      while (bs_chain_swap_key_action(keys[kidx++]) == BS_SWAP_WAIT) {
+      }
+    }
+    EXPECT(ok == 1u && attempts == 1u && prompts == 0u,
+           "present PRG skips swap prompt");
+  }
+  {
+    /* Missing on first try, ignored key 'A', then RETURN succeeds on try 2. */
+    static const uint8_t seq_retry[] = {0x00u, 'A', 0x0Du};
+    uint8_t tries = 0u, prompts = 0u;
+    uint8_t res = bs_chain_swap_run_loop(
+        "BREADSURF80", 11u, 8u, 2u /* succeed on 2nd try */,
+        seq_retry, (uint8_t)sizeof(seq_retry), &tries, &prompts);
+    EXPECT(res == 1u && tries == 2u && prompts == 1u,
+           "swap retry succeeds on RETURN after disk swap");
+  }
+  {
+    /* Missing on disk and user presses RUN/STOP -> cancels cleanly. */
+    static const uint8_t seq_cancel[] = {'Z', 0x03u};
+    uint8_t tries = 0u, prompts = 0u;
+    uint8_t res = bs_chain_swap_run_loop(
+        "BREADSURF80", 11u, 8u, 0u /* never present */,
+        seq_cancel, (uint8_t)sizeof(seq_cancel), &tries, &prompts);
+    EXPECT(res == 0u && tries == 1u && prompts == 1u,
+           "swap prompt cancels cleanly on RUN/STOP");
+  }
+
   return failures;
 }

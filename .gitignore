@@ -4,11 +4,16 @@ browser/build/
 browser/build_crt/
 dist/
 *.prg
+*.d64
+*.d71
 *.d81
+*.zip
 *.cvt
 *.ovl
 *.crt
 *.log
+__pycache__/
+*.pyc
 .DS_Store
 
 # Prerequisites

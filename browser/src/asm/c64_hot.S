@@ -936,6 +936,99 @@ bs_asm_chain_load:
 .Lcl_end:
 
 ; ---------------------------------------------------------------------------
+; uint8_t bs_asm_chain_swap_prompt(uint8_t name_len)
+; ABI: name_len=A (filename already copied to $03BC.. by bs_asm_chain_load).
+; Runs with KERNAL mapped ($01=$36; C128 $FF00=$0E when $02A7!=0).
+; Prints clear + "INSERT DISK FOR <NAME>\r[RET] RETRY / [STOP] CANCEL\r"
+; via KERNAL CHROUT ($FFD2), then waits on GETIN ($FFE4):
+;   RETURN ($0D) / SPACE ($20) -> returns 1 (retry)
+;   RUN/STOP ($03) / ESC ($1B) -> returns 0 (cancel)
+; ---------------------------------------------------------------------------
+	.section .rodata.bs_asm_chain_swap_prompt,"a",@progbits
+.Lsp_hdr:
+	.byte $93,$0D
+	.ascii "INSERT DISK: "
+	.byte 0
+.Lsp_ftr:
+	.byte $0D
+	.ascii "[RET] OK [STOP] ESC"
+	.byte $0D,0
+
+	.section .text.bs_asm_chain_swap_prompt,"ax",@progbits
+	.globl bs_asm_chain_swap_prompt
+	.type bs_asm_chain_swap_prompt,@function
+bs_asm_chain_swap_prompt:
+	sta __rc4		; name_len
+	sei
+#ifdef BREADSURF_VDC
+	lda $02A7
+	beq .Lsp_c64a
+	lda $FF00
+	pha
+	lda #$0E
+	sta $FF00
+	lda #0
+	sta $00D0		; flush C128 key queue before prompt
+.Lsp_c64a:
+#endif
+	lda #$36
+	sta $0001
+	lda #0
+	sta $00C6		; flush C64 key queue before prompt
+	cli
+	ldx #0
+.Lsp_p1:
+	lda .Lsp_hdr,x
+	beq .Lsp_pfn
+	jsr $FFD2
+	inx
+	bne .Lsp_p1
+.Lsp_pfn:
+	ldx #0
+.Lsp_pfn_lp:
+	cpx __rc4
+	beq .Lsp_p2init
+	lda $03BC,x
+	jsr $FFD2
+	inx
+	bne .Lsp_pfn_lp
+.Lsp_p2init:
+	ldx #0
+.Lsp_p2:
+	lda .Lsp_ftr,x
+	beq .Lsp_wait
+	jsr $FFD2
+	inx
+	bne .Lsp_p2
+.Lsp_wait:
+	jsr $FFE4
+	cmp #$0D
+	beq .Lsp_retry
+	cmp #$20
+	beq .Lsp_retry
+	cmp #$03
+	beq .Lsp_cancel
+	cmp #$1B
+	beq .Lsp_cancel
+	bne .Lsp_wait
+.Lsp_retry:
+	lda #1
+	bne .Lsp_done
+.Lsp_cancel:
+	lda #0
+.Lsp_done:
+#ifdef BREADSURF_VDC
+	tax
+	lda $02A7
+	beq .Lsp_c64b
+	pla
+	sta $FF00
+.Lsp_c64b:
+	txa
+#endif
+	rts
+
+; ---------------------------------------------------------------------------
 ; void bs_asm_render_cursor(uint8_t *dst64, uint8_t mode, uint8_t frame)
 ; ABI: dst64=(__rc2,__rc3), mode=A, frame=X
 ; Renders 12x15 arrow (mode=0) or 8-frame emptying + 180-deg CW rotating

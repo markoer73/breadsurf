@@ -20,9 +20,14 @@ import sys
 D81_SIZE = 80 * 40 * 256  # 819,200 bytes
 BAM1_OFFSET = (40 - 1) * 40 * 256 + 1 * 256
 
+D64_SIZE = 683 * 256  # 174,848 bytes (standard 35-track 1541)
+D71_SIZE = 2 * 683 * 256  # 349,696 bytes (standard 70-track 1571)
+D64_BAM_OFFSET = 357 * 256  # Track 18 Sector 0 (17 tracks * 21 sectors)
+
 
 def parse_prg_sys_entry(prg_path: str) -> int:
-    data = open(prg_path, "rb").read()
+    with open(prg_path, "rb") as f:
+        data = f.read()
     if len(data) < 12:
         raise ValueError(f"{prg_path} too small ({len(data)} bytes)")
     stub = data[2:32]
@@ -151,7 +156,8 @@ def build_c128_boot_sector(sys_entry: int, filename: str = "BREADSURF128") -> by
 
 def inject_d81_boot_sector(d81_path: str, prg128_path: str) -> None:
     sys_entry = parse_prg_sys_entry(prg128_path)
-    img = bytearray(open(d81_path, "rb").read())
+    with open(d81_path, "rb") as f:
+        img = bytearray(f.read())
     if len(img) != D81_SIZE:
         raise ValueError(f"Expected {D81_SIZE}-byte .d81, got {len(img)}")
 
@@ -172,8 +178,59 @@ def inject_d81_boot_sector(d81_path: str, prg128_path: str) -> None:
     print(f"Injected native C128 Track 1 Sector 0 BOOT -> BREADSURF128 (SYS ${sys_entry:04X})")
 
 
+def _inject_cbm_t1s0_boot_sector(
+    img_path: str, prg128_path: str, expected_size: int, ext_label: str
+) -> None:
+    """Reserve Track 1 Sector 0 in 1541/1571 BAM (T18S0) and write C128 'CBM' boot sector."""
+    sys_entry = parse_prg_sys_entry(prg128_path)
+    with open(img_path, "rb") as f:
+        img = bytearray(f.read())
+    if len(img) != expected_size:
+        raise ValueError(
+            f"Expected {expected_size}-byte {ext_label}, got {len(img)}"
+        )
+
+    t1_free_off = D64_BAM_OFFSET + 4
+    t1_mask0_off = D64_BAM_OFFSET + 5
+    if (img[t1_mask0_off] & 0x01) == 0:
+        if img[0:3] != b"CBM":
+            raise RuntimeError("Track 1 Sector 0 is already allocated by a file!")
+    else:
+        if img[t1_free_off] == 0:
+            raise RuntimeError("Track 1 BAM free count inconsistent")
+        img[t1_free_off] -= 1
+        img[t1_mask0_off] &= 0xFE
+
+    img[0:256] = build_c128_boot_sector(sys_entry)
+    with open(img_path, "wb") as f:
+        f.write(img)
+    print(
+        f"Injected native C128 Track 1 Sector 0 BOOT into {ext_label} -> "
+        f"BREADSURF128 (SYS ${sys_entry:04X})"
+    )
+
+
+def inject_d64_boot_sector(d64_path: str, prg128_path: str) -> None:
+    """Reserve Track 1 Sector 0 in 1541 BAM (T18S0) and write C128 'CBM' boot sector."""
+    _inject_cbm_t1s0_boot_sector(d64_path, prg128_path, D64_SIZE, ".d64")
+
+
+def inject_d71_boot_sector(d71_path: str, prg128_path: str) -> None:
+    """Reserve Track 1 Sector 0 in 1571 BAM (T18S0) and write C128 'CBM' boot sector."""
+    _inject_cbm_t1s0_boot_sector(d71_path, prg128_path, D71_SIZE, ".d71")
+
+
 if __name__ == "__main__":
     if len(sys.argv) != 3:
-        sys.stderr.write("Usage: write_c128_boot_sector.py <breadsurf.d81> <breadsurf128.prg>\n")
+        sys.stderr.write(
+            "Usage: write_c128_boot_sector.py <breadsurf.d81|breadsurf.d71|disk.d64> <breadsurf128.prg>\n"
+        )
         sys.exit(2)
-    inject_d81_boot_sector(sys.argv[1], sys.argv[2])
+    target = sys.argv[1]
+    lower = target.lower()
+    if lower.endswith(".d64"):
+        inject_d64_boot_sector(target, sys.argv[2])
+    elif lower.endswith(".d71"):
+        inject_d71_boot_sector(target, sys.argv[2])
+    else:
+        inject_d81_boot_sector(target, sys.argv[2])

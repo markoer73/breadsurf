@@ -45,6 +45,11 @@ NTP_RAW     := $(BUILD_DIR)/ntp_ovl.raw
 NTP_OVL     := $(BUILD_DIR)/ntp.ovl
 GEOS_CVT    := $(BUILD_DIR)/breadsurf.cvt
 D81         := $(BUILD_DIR)/breadsurf.d81
+D71         := $(BUILD_DIR)/breadsurf.d71
+D64_ZIP     := $(BUILD_DIR)/breadsurf-d64.zip
+D64_C64_40  := breadsurf-c64-40.d64
+D64_C64_80  := breadsurf-c64-80.d64
+D64_C128    := breadsurf-c128-geos.d64
 
 # Resident Core budgets matching physical hardware maps:
 #  - 40-col / 128-VDC: .text+.rodata+.data <= $BBFF (46,079 B), .bss/.noinit <= $FFF9 (65,530) under KERNAL ($01=$35).
@@ -447,7 +452,82 @@ $(D81): $(PRG) $(PRG80) $(PRG128) $(DHCP_PRG) $(SETUP_PRG) $(LAUNCHER_PRG) $(PRO
 		-write $(GEOS_CVT) "breadsurf.cvt"
 	python3 scripts/write_c128_boot_sector.py $(D81) $(PRG128)
 
-c64: $(D81)
+$(D71): $(PRG) $(PRG80) $(PRG128) $(DHCP_PRG) $(SETUP_PRG) $(LAUNCHER_PRG) $(PROTO_PRG) $(WEB_OVL) $(CK_OVL) $(GOPHER_OVL) $(IRC_OVL) $(FEED_OVL) $(CSS_OVL) $(JS_OVL) $(NTP_OVL) $(GEOS_CVT) scripts/write_c128_boot_sector.py size-check
+	@rm -f $(D71)
+	$(C1541) -format "breadsurf 64,bs" d71 $(D71)
+	python3 scripts/write_c128_boot_sector.py $(D71) $(PRG128)
+	$(C1541) -attach $(D71) \
+		-write $(PRG) "breadsurf" \
+		-write $(PRG80) "breadsurf80" \
+		-write $(PRG128) "breadsurf128" \
+		-write $(DHCP_PRG) "dhcp" \
+		-write $(SETUP_PRG) "setup" \
+		-write $(LAUNCHER_PRG) "launcher" \
+		-write $(PROTO_PRG) "protocols" \
+		-write $(WEB_OVL) "web.ovl" \
+		-write $(CK_OVL_PRG) "cookies.ovl" \
+		-write $(GOPHER_OVL) "gopher.ovl" \
+		-write $(IRC_OVL) "irc.ovl" \
+		-write $(FEED_OVL) "feed.ovl" \
+		-write $(CSS_OVL) "css.ovl" \
+		-write $(JS_OVL) "js.ovl" \
+		-write $(NTP_OVL) "ntp.ovl" \
+		-write $(GEOS_CVT) "breadsurf.cvt"
+
+$(D64_ZIP): $(D71) $(PRG) $(PRG80) $(PRG128) $(DHCP_PRG) $(SETUP_PRG) $(LAUNCHER_PRG) $(PROTO_PRG) $(WEB_OVL) $(CK_OVL) $(GOPHER_OVL) $(IRC_OVL) $(FEED_OVL) $(CSS_OVL) $(JS_OVL) $(NTP_OVL) $(GEOS_CVT) scripts/write_c128_boot_sector.py size-check
+	@rm -f "$(BUILD_DIR)/$(D64_C64_40)" "$(BUILD_DIR)/$(D64_C64_80)" "$(BUILD_DIR)/$(D64_C128)" "$(D64_ZIP)"
+	$(C1541) -format "breadsurf 64-40,40" d64 "$(BUILD_DIR)/$(D64_C64_40)" \
+		-write $(PRG) "breadsurf" \
+		-write $(LAUNCHER_PRG) "launcher" \
+		-write $(DHCP_PRG) "dhcp" \
+		-write $(SETUP_PRG) "setup" \
+		-write $(PROTO_PRG) "protocols" \
+		-write $(WEB_OVL) "web.ovl" \
+		-write $(CK_OVL_PRG) "cookies.ovl" \
+		-write $(GOPHER_OVL) "gopher.ovl" \
+		-write $(IRC_OVL) "irc.ovl" \
+		-write $(FEED_OVL) "feed.ovl" \
+		-write $(CSS_OVL) "css.ovl" \
+		-write $(JS_OVL) "js.ovl" \
+		-write $(NTP_OVL) "ntp.ovl"
+	$(C1541) -format "breadsurf 64-80,80" d64 "$(BUILD_DIR)/$(D64_C64_80)" \
+		-write $(PRG80) "breadsurf80" \
+		-write $(LAUNCHER_PRG) "launcher" \
+		-write $(DHCP_PRG) "dhcp" \
+		-write $(SETUP_PRG) "setup" \
+		-write $(PROTO_PRG) "protocols" \
+		-write $(WEB_OVL) "web.ovl" \
+		-write $(CK_OVL_PRG) "cookies.ovl" \
+		-write $(GOPHER_OVL) "gopher.ovl" \
+		-write $(IRC_OVL) "irc.ovl" \
+		-write $(FEED_OVL) "feed.ovl" \
+		-write $(CSS_OVL) "css.ovl" \
+		-write $(JS_OVL) "js.ovl" \
+		-write $(NTP_OVL) "ntp.ovl"
+	$(C1541) -format "breadsurf 128,28" d64 "$(BUILD_DIR)/$(D64_C128)"
+	python3 scripts/write_c128_boot_sector.py "$(BUILD_DIR)/$(D64_C128)" $(PRG128)
+	$(C1541) -attach "$(BUILD_DIR)/$(D64_C128)" \
+		-write $(PRG128) "breadsurf128" \
+		-write $(GEOS_CVT) "breadsurf.cvt" \
+		-write $(LAUNCHER_PRG) "launcher" \
+		-write $(DHCP_PRG) "dhcp" \
+		-write $(SETUP_PRG) "setup" \
+		-write $(PROTO_PRG) "protocols" \
+		-write $(WEB_OVL) "web.ovl" \
+		-write $(CK_OVL_PRG) "cookies.ovl" \
+		-write $(GOPHER_OVL) "gopher.ovl" \
+		-write $(IRC_OVL) "irc.ovl" \
+		-write $(FEED_OVL) "feed.ovl" \
+		-write $(CSS_OVL) "css.ovl" \
+		-write $(JS_OVL) "js.ovl" \
+		-write $(NTP_OVL) "ntp.ovl"
+	python3 -c 'import os, sys, zipfile; out, bdir = sys.argv[1:3]; names = sys.argv[3:]; \
+		zf = zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9); \
+		[zf.writestr(zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0)), open(os.path.join(bdir, name), "rb").read(), compress_type=zipfile.ZIP_DEFLATED) for name in names]; \
+		zf.close()' "$(D64_ZIP)" "$(BUILD_DIR)" "$(D64_C64_40)" "$(D64_C64_80)" "$(D64_C128)"
+	python3 tests/test_pack_d64.py
+
+c64: $(D81) $(D71) $(D64_ZIP)
 
 smoke: $(D81)
 	@if [ ! -x "$(C64ERMU)" ]; then \

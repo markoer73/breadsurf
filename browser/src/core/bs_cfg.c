@@ -455,6 +455,56 @@ uint8_t bs_cfg_should_run_dhcp_on_boot(const bs_cfg_t *cfg,
 }
 #endif /* !BREADSURF_CFG_LITE */
 
+uint8_t bs_chain_swap_key_action(uint8_t key) {
+  if (key == 0x0Du || key == 0x20u) {
+    return BS_SWAP_RETRY;
+  }
+  if (key == 0x03u || key == 0x1Bu) {
+    return BS_SWAP_CANCEL;
+  }
+  return BS_SWAP_WAIT;
+}
+
+#ifdef BREADSURF_HOST_TEST
+uint8_t bs_chain_swap_run_loop(const char *name, uint8_t name_len, uint8_t dev,
+                               uint8_t succeed_on_try,
+                               const uint8_t *keys, uint8_t key_count,
+                               uint8_t *out_tries, uint8_t *out_prompts) {
+  uint8_t tries = 0u;
+  uint8_t prompts = 0u;
+  uint8_t kpos = 0u;
+  (void)name;
+  (void)name_len;
+  (void)dev;
+  for (;;) {
+    ++tries;
+    if (succeed_on_try != 0u && tries >= succeed_on_try) {
+      if (out_tries) *out_tries = tries;
+      if (out_prompts) *out_prompts = prompts;
+      return 1u;
+    }
+    ++prompts;
+    for (;;) {
+      uint8_t act;
+      if (kpos >= key_count) {
+        if (out_tries) *out_tries = tries;
+        if (out_prompts) *out_prompts = prompts;
+        return 0u;
+      }
+      act = bs_chain_swap_key_action(keys[kpos++]);
+      if (act == BS_SWAP_RETRY) {
+        break;
+      }
+      if (act == BS_SWAP_CANCEL) {
+        if (out_tries) *out_tries = tries;
+        if (out_prompts) *out_prompts = prompts;
+        return 0u;
+      }
+    }
+  }
+}
+#endif
+
 #ifndef BREADSURF_HOST_TEST
 
 #ifndef BREADSURF_CFG_LITE

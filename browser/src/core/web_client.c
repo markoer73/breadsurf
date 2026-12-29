@@ -1057,20 +1057,17 @@ void bs_http_parser_finish(bs_http_parser_t *p) {
     PD->status_code = was_status ? was_status : 200u;
     PD->has_audio = 1u;
 #if defined(BREADSURF_80COL) && !defined(BREADSURF_HOST_TEST)
-    bs_doc_append_line(PD, "PSID/RSID Music ([U] toggle)",
+    bs_doc_append_line(PD, "PSID Music ([U] toggle)",
                        BS_COL_YELLOW);
 #else
-    bs_doc_append_line(PD, "PSID/RSID Music Track (Safe Data)",
-                       BS_COL_YELLOW);
+    bs_doc_append_line(PD, "PSID/RSID Music", BS_COL_YELLOW);
     if (PP->psid_len >= 118u) {
       append_psid_field(PD, "Title:  ", PP->u.psid_hdr + 0x16u, BS_COL_WHITE);
       append_psid_field(PD, "Author: ", PP->u.psid_hdr + 0x36u, BS_COL_CYAN);
       append_psid_field(PD, "Rel:    ", PP->u.psid_hdr + 0x56u, BS_COL_GRAY3);
-      bs_doc_append_line(PD, "Safe SID preview active ([U] toggle).",
-                         BS_COL_LIGHTGREEN);
+      bs_doc_append_line(PD, "SID active ([U] toggle).", BS_COL_LIGHTGREEN);
     } else {
-      bs_doc_append_line(PD, "Truncated PSID header (<118 bytes).",
-                         BS_COL_GRAY3);
+      bs_doc_append_line(PD, "Bad PSID (<118B).", BS_COL_GRAY3);
     }
 #endif
     PD->loaded = 1u;
@@ -1097,7 +1094,7 @@ void bs_http_parser_finish(bs_http_parser_t *p) {
       PD->line_colors[0] = BS_COL_YELLOW;
       PD->line_count = 1u;
     } else {
-      bs_doc_append_line(PD, "Empty response from server", BS_COL_YELLOW);
+      bs_doc_append_line(PD, "Empty response.", BS_COL_YELLOW);
     }
   }
   PD->loaded = 1u;

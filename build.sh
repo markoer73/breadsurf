@@ -67,6 +67,8 @@ done
 
 RELEASE_FILES=(
   "breadsurf.d81"
+  "breadsurf.d71"
+  "breadsurf-d64.zip"
   "breadsurf.prg"
   "breadsurf80.prg"
   "breadsurf128.prg"
@@ -163,6 +165,12 @@ mirror_to_c64ermu_web() {
   if [[ -d "${c64_root}/assets" ]]; then
     mkdir -p "${c64_root}/assets/breadsurf"
     cp "${web_out}/breadsurf.d81" "${c64_root}/assets/breadsurf/breadsurf.d81"
+    if [[ -f "${web_out}/breadsurf.d71" ]]; then
+      cp "${web_out}/breadsurf.d71" "${c64_root}/assets/breadsurf/breadsurf.d71"
+    fi
+    if [[ -f "${web_out}/breadsurf-d64.zip" ]]; then
+      cp "${web_out}/breadsurf-d64.zip" "${c64_root}/assets/breadsurf/breadsurf-d64.zip"
+    fi
   fi
 }
 

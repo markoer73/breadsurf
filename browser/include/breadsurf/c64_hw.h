@@ -139,6 +139,13 @@ uint8_t bs_asm_kernal_save_file(const char *name, uint8_t name_len,
 uint8_t bs_asm_chain_load(const char *name, uint8_t name_len, uint8_t dev);
 
 /**
+ * @brief Display a KERNAL disk-swap prompt for the filename at $03BC.. and
+ *        wait for [RETURN]/[SPACE] (returns 1 = retry) or [RUN/STOP]/[ESC]
+ *        (returns 0 = cancel).
+ */
+uint8_t bs_asm_chain_swap_prompt(uint8_t name_len);
+
+/**
  * @brief Render 64-byte C64 Sprite 0 cursor bitmap (arrow or 8-frame hourglass).
  */
 void bs_asm_render_cursor(uint8_t *dst64, uint8_t mode, uint8_t frame);

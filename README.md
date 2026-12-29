@@ -6,7 +6,7 @@ Clean-room **Apache 2.0** shell + **BSD 3-Clause** (`uIP`/Contiki derivation) ne
 
 ## Downloads & Documentation
 
-- **Direct Downloads (`.d81`, `.prg`, `.cvt`, overlays & `SHA256SUMS.txt`):** [c64ermu.com/breadsurf](https://c64ermu.com/breadsurf)
+- **Direct Downloads (`.d81`, `.d71`, 1541 3-disk `.d64` ZIP, `.prg`, `.cvt`, overlays & `SHA256SUMS.txt`):** [c64ermu.com/breadsurf](https://c64ermu.com/breadsurf)
 - **GitHub Releases:** [github.com/markoer73/breadsurf/releases](https://github.com/markoer73/breadsurf/releases)
 - **User's Manual & Hardware Setup Guide:** [c64ermu.com/manual/appendix-c-breadsurf-manual](https://c64ermu.com/manual/appendix-c-breadsurf-manual)
 - **Feature Memory Breakdown & Platform Limits:** [docs/MEMORY_BREAKDOWN.md](docs/MEMORY_BREAKDOWN.md)
@@ -14,7 +14,7 @@ Clean-room **Apache 2.0** shell + **BSD 3-Clause** (`uIP`/Contiki derivation) ne
 
 ## Repository Layout
 
-- [`browser/`](browser/) — 6502 C/asm **BreadSurf 64/128** (`BREADSURF.PRG`, `BREADSURF80.PRG`, `BREADSURF128.PRG`, `DHCP.PRG`, `SETUP.PRG`, `LAUNCHER.PRG`, `PROTOCOLS.PRG`, swappable `"BSOV"` overlays, `BREADSURF.CVT` GEOS package, and `breadsurf.d81`), built with [`llvm-mos`](https://github.com/llvm-mos/llvm-mos-sdk/releases) (`mos-c64-clang -Oz -flto`) + 6510 assembly hot layers, and host-tested with standard C99.
+- [`browser/`](browser/) — 6502 C/asm **BreadSurf 64/128** (`BREADSURF.PRG`, `BREADSURF80.PRG`, `BREADSURF128.PRG`, `DHCP.PRG`, `SETUP.PRG`, `LAUNCHER.PRG`, `PROTOCOLS.PRG`, swappable `"BSOV"` overlays, `BREADSURF.CVT` GEOS package, all-in-one `breadsurf.d81` (1581) & `breadsurf.d71` (1571), and zero-swap 1541 3-disk `breadsurf-d64.zip` with `breadsurf-c64-40.d64`, `breadsurf-c64-80.d64`, and `breadsurf-c128-geos.d64`), built with [`llvm-mos`](https://github.com/llvm-mos/llvm-mos-sdk/releases) (`mos-c64-clang -Oz -flto`) + 6510 assembly hot layers, and host-tested with standard C99.
 - [`docs/`](docs/) — Architecture design, milestone plan, memory breakdown, task tracking, and skills.
 - [`build.sh`](build.sh) — Standalone build, test, GitHub Release staging (`./dist/`), and **Option B** `c64ermu.com/breadsurf` mirror sync (`--stage-web`).
 
